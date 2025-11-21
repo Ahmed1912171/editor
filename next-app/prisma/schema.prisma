@@ -1,0 +1,129 @@
+// Prisma schema for multi-tenant e-commerce
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Store {
+  id              String   @id @default(uuid())
+  name            String   @db.VarChar(255)
+  subdomain       String   @unique @db.VarChar(100)
+  customDomain    String?  @unique @db.VarChar(255)
+  themeJson       Json     // Theme type from types/theme.ts
+  stripeAccountId String?  @db.VarChar(255)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  products     Product[]
+  collections  Collection[]
+  cartItems    CartItem[]
+  orders       Order[]
+
+  @@map("stores")
+}
+
+model Product {
+  id            String   @id @default(uuid())
+  storeId       String
+  title         String   @db.VarChar(255)
+  description   String?  @db.Text
+  price         Decimal  @db.Decimal(10, 2)
+  compareAtPrice Decimal? @db.Decimal(10, 2)
+  handle        String   @db.VarChar(255)
+  images        String[] @default([])
+  inventory     Int      @default(0)
+  published     Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  store             Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  productCollections ProductCollection[]
+  cartItems         CartItem[]
+  orderItems        OrderItem[]
+
+  @@index([storeId])
+  @@index([handle])
+  @@map("products")
+}
+
+model Collection {
+  id          String   @id @default(uuid())
+  storeId     String
+  title       String   @db.VarChar(255)
+  description String?  @db.Text
+  handle      String   @db.VarChar(255)
+  image       String?  @db.VarChar(500)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  store              Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  productCollections ProductCollection[]
+
+  @@index([storeId])
+  @@index([handle])
+  @@map("collections")
+}
+
+model ProductCollection {
+  productId    String
+  collectionId String
+
+  product    Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+
+  @@id([productId, collectionId])
+  @@map("product_collections")
+}
+
+model CartItem {
+  id        String   @id @default(uuid())
+  sessionId String   @db.VarChar(255)
+  storeId   String
+  productId String
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+
+  store   Store   @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@index([storeId])
+  @@map("cart_items")
+}
+
+model Order {
+  id                   String   @id @default(uuid())
+  storeId              String
+  stripePaymentIntentId String?  @db.VarChar(255)
+  email                String   @db.VarChar(255)
+  total                Decimal  @db.Decimal(10, 2)
+  status               String   @default("pending") @db.VarChar(50)
+  createdAt            DateTime @default(now())
+
+  store      Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  orderItems OrderItem[]
+
+  @@index([storeId])
+  @@index([email])
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String   @id @default(uuid())
+  orderId   String
+  productId String
+  quantity  Int
+  price     Decimal  @db.Decimal(10, 2)
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
