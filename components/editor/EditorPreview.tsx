@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useTheme } from '@/contexts/ThemeContext';
 import { PreviewSection } from './preview/PreviewSection';
+import { HeaderPreview } from './preview/HeaderPreview';
 
 interface EditorPreviewProps {
   activePage: 'home' | 'collection' | 'product';
@@ -66,6 +67,9 @@ export function EditorPreview({ activePage }: EditorPreviewProps) {
             )}
           </View>
         )}
+
+        {/* Header - Always shown */}
+        <HeaderPreview theme={theme} />
 
         {sortedSections.length === 0 ? (
           <View style={styles.emptyState}>

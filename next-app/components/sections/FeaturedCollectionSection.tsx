@@ -1,8 +1,7 @@
-import Link from "next/link";
-import Image from "next/image";
 import { prisma } from "@/lib/db/prisma";
-import { MOCK_PRODUCTS, MOCK_COLLECTIONS, MOCK_PRODUCT_COLLECTIONS, USE_MOCK_DATA } from "@/lib/db/mock-data";
 import type { PageSection } from "@/types/theme";
+import Image from "next/image";
+import Link from "next/link";
 
 interface FeaturedCollectionSectionProps {
   section: PageSection;
@@ -12,47 +11,27 @@ interface FeaturedCollectionSectionProps {
 export async function FeaturedCollectionSection({ section, storeId }: FeaturedCollectionSectionProps) {
   const { collectionHandle, title, limit } = section.settings;
 
-  let products;
-
-  if (USE_MOCK_DATA) {
-    // Use mock data
-    const collection = MOCK_COLLECTIONS.find(
-      (c) => c.handle === collectionHandle && c.storeId === storeId && c.published
-    );
-
-    if (!collection) return null;
-
-    const productIds = MOCK_PRODUCT_COLLECTIONS
-      .filter((pc) => pc.collectionId === collection.id)
-      .map((pc) => pc.productId);
-    
-    products = MOCK_PRODUCTS.filter(
-      (p) => productIds.includes(p.id) && p.storeId === storeId && p.published
-    ).slice(0, limit || 4);
-  } else {
-    // Use Prisma
-    const collection = await prisma.collection.findFirst({
-      where: {
-        storeId,
-        handle: collectionHandle as string,
-        published: true,
-      },
-      include: {
-        productCollections: {
-          take: limit || 4,
-          include: {
-            product: {
-              where: { published: true },
-            },
+  const collection = await prisma.collection.findFirst({
+    where: {
+      storeId,
+      handle: collectionHandle as string,
+      published: true,
+    },
+    include: {
+      productCollections: {
+        take: limit || 4,
+        include: {
+          product: {
+            where: { published: true },
           },
         },
       },
-    });
+    },
+  });
 
-    if (!collection) return null;
+  if (!collection) return null;
 
-    products = collection.productCollections.map((pc) => pc.product);
-  }
+  const products = collection.productCollections.map((pc) => pc.product);
 
   return (
     <div className="w-full py-12 px-4">

@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform } from '
 import { Ionicons } from '@expo/vector-icons';
 import { PageSectionsList } from './pages/PageSectionsList';
 import { AnnouncementBarEditor } from './settings/AnnouncementBarEditor';
+import { HeaderEditor } from './settings/HeaderEditor';
 import { useTheme } from '@/contexts/ThemeContext';
 
 interface UnifiedEditorProps {
@@ -31,6 +32,11 @@ export function UnifiedEditor({ activePage, onPageChange }: UnifiedEditorProps) 
         {/* Announcement Bar Editor - Always fixed above sections */}
         <View style={styles.sectionCard}>
           <AnnouncementBarEditor />
+        </View>
+
+        {/* Header Editor - Always fixed above sections */}
+        <View style={styles.sectionCard}>
+          <HeaderEditor />
         </View>
 
         <View style={styles.sectionCard}>

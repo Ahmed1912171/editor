@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, Platform } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { ThemeProvider } from '@/contexts/ThemeContext';
-import { EditorSidebar } from '@/components/editor/EditorSidebar';
 import { EditorContent } from '@/components/editor/EditorContent';
 import { EditorPreview } from '@/components/editor/EditorPreview';
+import { EditorSidebar } from '@/components/editor/EditorSidebar';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import { StatusBar } from 'expo-status-bar';
+import React, { useState } from 'react';
+import { Platform, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 type EditorTab = 'settings' | 'pages';
 

@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTheme } from '@/contexts/ThemeContext';
+import { ColorPickerModal } from '../ColorPickerModal';
 
 export function ColorsEditor() {
   const { theme, updateColors } = useTheme();
   const colors = theme.settings.colors;
+  const [colorPickerVisible, setColorPickerVisible] = useState(false);
+  const [colorPickerKey, setColorPickerKey] = useState<keyof typeof colors | null>(null);
 
   const handleColorChange = (key: keyof typeof colors, value: string) => {
     updateColors({ [key]: value });
@@ -28,13 +31,21 @@ export function ColorsEditor() {
           <View key={key} style={styles.inputGroup}>
             <Text style={styles.label}>{label}</Text>
             <View style={styles.colorInputRow}>
-              <View
-                style={[
-                  styles.colorPreview,
-                  { backgroundColor: colors[key] },
-                  { borderColor: colors[key] === '#ffffff' ? '#e1e4e8' : 'transparent' },
-                ]}
-              />
+              <TouchableOpacity
+                onPress={() => {
+                  setColorPickerKey(key);
+                  setColorPickerVisible(true);
+                }}
+                activeOpacity={0.7}
+              >
+                <View
+                  style={[
+                    styles.colorPreview,
+                    { backgroundColor: colors[key] },
+                    { borderColor: colors[key] === '#ffffff' ? '#e1e4e8' : 'transparent' },
+                  ]}
+                />
+              </TouchableOpacity>
               <TextInput
                 style={styles.input}
                 value={colors[key]}
@@ -46,6 +57,21 @@ export function ColorsEditor() {
             </View>
           </View>
         ))}
+        
+        <ColorPickerModal
+          visible={colorPickerVisible}
+          color={colorPickerKey ? colors[colorPickerKey] : '#000000'}
+          onColorChange={(color) => {
+            if (colorPickerKey) {
+              handleColorChange(colorPickerKey, color);
+            }
+          }}
+          onClose={() => {
+            setColorPickerVisible(false);
+            setColorPickerKey(null);
+          }}
+          title={colorPickerKey ? colorInputs.find(c => c.key === colorPickerKey)?.label || 'Select Color' : 'Select Color'}
+        />
       </View>
     </View>
   );
@@ -82,7 +108,7 @@ const styles = StyleSheet.create({
   colorPreview: {
     width: 40,
     height: 40,
-    borderRadius: 6,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: '#e1e4e8',
   },

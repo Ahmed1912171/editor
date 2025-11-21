@@ -2,11 +2,14 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Switch, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/contexts/ThemeContext';
+import { ColorPickerModal } from '../ColorPickerModal';
 
 export function AnnouncementBarEditor() {
   const { theme, updateSettings } = useTheme();
   const announcementBar = theme.settings.announcementBar;
   const [isExpanded, setIsExpanded] = useState(false);
+  const [colorPickerVisible, setColorPickerVisible] = useState(false);
+  const [colorPickerType, setColorPickerType] = useState<'backgroundColor' | 'textColor' | null>(null);
 
   const handleChange = (updates: Partial<typeof announcementBar>) => {
     updateSettings({
@@ -85,13 +88,21 @@ export function AnnouncementBarEditor() {
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Background Color</Text>
             <View style={styles.colorInputRow}>
-              <View
-                style={[
-                  styles.colorPreview,
-                  { backgroundColor: announcementBar.backgroundColor },
-                  { borderColor: announcementBar.backgroundColor === '#ffffff' ? '#e1e4e8' : 'transparent' },
-                ]}
-              />
+              <TouchableOpacity
+                onPress={() => {
+                  setColorPickerType('backgroundColor');
+                  setColorPickerVisible(true);
+                }}
+                activeOpacity={0.7}
+              >
+                <View
+                  style={[
+                    styles.colorPreview,
+                    { backgroundColor: announcementBar.backgroundColor },
+                    { borderColor: announcementBar.backgroundColor === '#ffffff' ? '#e1e4e8' : 'transparent' },
+                  ]}
+                />
+              </TouchableOpacity>
               <TextInput
                 style={styles.input}
                 value={announcementBar.backgroundColor}
@@ -106,13 +117,21 @@ export function AnnouncementBarEditor() {
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Text Color</Text>
             <View style={styles.colorInputRow}>
-              <View
-                style={[
-                  styles.colorPreview,
-                  { backgroundColor: announcementBar.textColor },
-                  { borderColor: announcementBar.textColor === '#ffffff' ? '#e1e4e8' : 'transparent' },
-                ]}
-              />
+              <TouchableOpacity
+                onPress={() => {
+                  setColorPickerType('textColor');
+                  setColorPickerVisible(true);
+                }}
+                activeOpacity={0.7}
+              >
+                <View
+                  style={[
+                    styles.colorPreview,
+                    { backgroundColor: announcementBar.textColor },
+                    { borderColor: announcementBar.textColor === '#ffffff' ? '#e1e4e8' : 'transparent' },
+                  ]}
+                />
+              </TouchableOpacity>
               <TextInput
                 style={styles.input}
                 value={announcementBar.textColor}
@@ -123,6 +142,23 @@ export function AnnouncementBarEditor() {
               />
             </View>
           </View>
+          
+          <ColorPickerModal
+            visible={colorPickerVisible}
+            color={colorPickerType === 'backgroundColor' ? announcementBar.backgroundColor : announcementBar.textColor}
+            onColorChange={(color) => {
+              if (colorPickerType === 'backgroundColor') {
+                handleChange({ backgroundColor: color });
+              } else if (colorPickerType === 'textColor') {
+                handleChange({ textColor: color });
+              }
+            }}
+            onClose={() => {
+              setColorPickerVisible(false);
+              setColorPickerType(null);
+            }}
+            title={colorPickerType === 'backgroundColor' ? 'Background Color' : 'Text Color'}
+          />
         </>
       )}
     </View>
@@ -171,7 +207,7 @@ const styles = StyleSheet.create({
   colorPreview: {
     width: 40,
     height: 40,
-    borderRadius: 6,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: '#e1e4e8',
   },

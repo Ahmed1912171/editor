@@ -19,8 +19,15 @@ export type Theme = {
     header: {
       enabled: boolean;
       logo: string;
+      logoText: string;
       logoUrl: string;
       logoPosition: "left" | "center" | "right";
+      menuPosition: "left" | "center" | "right";
+      stacked: boolean;
+      sticky: boolean;
+      showSearch: boolean;
+      showCart: boolean;
+      logoSize: number;
       menuItems: string;
       backgroundColor: string;
       textColor: string;
@@ -76,7 +83,7 @@ export const DEFAULT_THEME: Theme = {
   version: "1.0.0",
   settings: {
     announcementBar: {
-      enabled: false,
+      enabled: true,
       message: "Free shipping on orders over $50",
       link: "/collections/all",
       linkText: "Shop Now",
@@ -86,8 +93,15 @@ export const DEFAULT_THEME: Theme = {
     header: {
       enabled: true,
       logo: "",
+      logoText: "Hazans",
       logoUrl: "/",
       logoPosition: "left",
+      menuPosition: "right",
+      stacked: false,
+      sticky: false,
+      showSearch: true,
+      showCart: true,
+      logoSize: 24,
       menuItems: "Home, Shop, About, Contact",
       backgroundColor: "#ffffff",
       textColor: "#000000",

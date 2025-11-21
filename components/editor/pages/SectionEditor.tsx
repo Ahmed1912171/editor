@@ -1,7 +1,8 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TextInput, Platform } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, TextInput, Platform, TouchableOpacity } from 'react-native';
 import { useTheme } from '@/contexts/ThemeContext';
 import type { PageSection } from '@/types/theme';
+import { ColorPickerModal } from '../ColorPickerModal';
 
 interface SectionEditorProps {
   activePage: 'home' | 'collection' | 'product';
@@ -12,6 +13,8 @@ interface SectionEditorProps {
 export function SectionEditor({ activePage, sectionId, onClose }: SectionEditorProps) {
   const { theme, updatePageSection } = useTheme();
   const section = theme.pages[activePage].find((s) => s.id === sectionId);
+  const [colorPickerVisible, setColorPickerVisible] = useState(false);
+  const [colorPickerType, setColorPickerType] = useState<'backgroundColor' | 'textColor' | null>(null);
 
   if (!section) {
     return null;
@@ -136,24 +139,77 @@ export function SectionEditor({ activePage, sectionId, onClose }: SectionEditorP
             </View>
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Background Color</Text>
-              <TextInput
-                style={styles.input}
-                value={section.settings.backgroundColor || ''}
-                onChangeText={(value) => handleSettingChange('backgroundColor', value)}
-                placeholder="#000000"
-                placeholderTextColor="#9ca3af"
-              />
+              <View style={styles.colorInputRow}>
+                <TouchableOpacity
+                  onPress={() => {
+                    setColorPickerType('backgroundColor');
+                    setColorPickerVisible(true);
+                  }}
+                  activeOpacity={0.7}
+                >
+                  <View
+                    style={[
+                      styles.colorPreview,
+                      { backgroundColor: section.settings.backgroundColor || '#000000' },
+                      { borderColor: (section.settings.backgroundColor || '#000000') === '#ffffff' ? '#e1e4e8' : 'transparent' },
+                    ]}
+                  />
+                </TouchableOpacity>
+                <TextInput
+                  style={styles.input}
+                  value={section.settings.backgroundColor || ''}
+                  onChangeText={(value) => handleSettingChange('backgroundColor', value)}
+                  placeholder="#000000"
+                  placeholderTextColor="#9ca3af"
+                  autoCapitalize="none"
+                />
+              </View>
             </View>
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Text Color</Text>
-              <TextInput
-                style={styles.input}
-                value={section.settings.textColor || ''}
-                onChangeText={(value) => handleSettingChange('textColor', value)}
-                placeholder="#ffffff"
-                placeholderTextColor="#9ca3af"
-              />
+              <View style={styles.colorInputRow}>
+                <TouchableOpacity
+                  onPress={() => {
+                    setColorPickerType('textColor');
+                    setColorPickerVisible(true);
+                  }}
+                  activeOpacity={0.7}
+                >
+                  <View
+                    style={[
+                      styles.colorPreview,
+                      { backgroundColor: section.settings.textColor || '#ffffff' },
+                      { borderColor: (section.settings.textColor || '#ffffff') === '#ffffff' ? '#e1e4e8' : 'transparent' },
+                    ]}
+                  />
+                </TouchableOpacity>
+                <TextInput
+                  style={styles.input}
+                  value={section.settings.textColor || ''}
+                  onChangeText={(value) => handleSettingChange('textColor', value)}
+                  placeholder="#ffffff"
+                  placeholderTextColor="#9ca3af"
+                  autoCapitalize="none"
+                />
+              </View>
             </View>
+            
+            <ColorPickerModal
+              visible={colorPickerVisible}
+              color={colorPickerType === 'backgroundColor' ? (section.settings.backgroundColor || '#000000') : (section.settings.textColor || '#ffffff')}
+              onColorChange={(color) => {
+                if (colorPickerType === 'backgroundColor') {
+                  handleSettingChange('backgroundColor', color);
+                } else if (colorPickerType === 'textColor') {
+                  handleSettingChange('textColor', color);
+                }
+              }}
+              onClose={() => {
+                setColorPickerVisible(false);
+                setColorPickerType(null);
+              }}
+              title={colorPickerType === 'backgroundColor' ? 'Background Color' : 'Text Color'}
+            />
           </>
         )}
 
@@ -215,6 +271,18 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#1f2937',
     backgroundColor: '#ffffff',
+  },
+  colorInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  colorPreview: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#e1e4e8',
   },
   textArea: {
     height: 120,

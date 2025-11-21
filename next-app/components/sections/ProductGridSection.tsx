@@ -1,8 +1,8 @@
-import Link from "next/link";
-import Image from "next/image";
+import { MOCK_COLLECTIONS, MOCK_PRODUCT_COLLECTIONS, MOCK_PRODUCTS, USE_MOCK_DATA } from "@/lib/db/mock-data";
 import { prisma } from "@/lib/db/prisma";
-import { MOCK_PRODUCTS, MOCK_COLLECTIONS, MOCK_PRODUCT_COLLECTIONS, USE_MOCK_DATA } from "@/lib/db/mock-data";
 import type { PageSection } from "@/types/theme";
+import Image from "next/image";
+import Link from "next/link";
 
 interface ProductGridSectionProps {
   section: PageSection;
